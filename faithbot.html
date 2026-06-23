@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FaithBot • Assistant IA</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <style>
+        /* ============================================================
+           STYLES COMPLETS
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --surface-2: #f7f8fa;
+            --surface-3: #e8eaed;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-light: #8e8ea0;
+            --border: #e4e6eb;
+            --shadow: 0 8px 32px rgba(0,0,0,0.08);
+            --shadow-hover: 0 12px 48px rgba(0,0,0,0.12);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --primary: #e61a1a;
+            --primary-hover: #c41616;
+            --primary-light: rgba(230,26,26,0.1);
+            --ai-color: #6c5ce7;
+            --ai-light: rgba(108,92,231,0.15);
+            --gradient-start: #6c5ce7;
+            --gradient-end: #a36aff;
+            --header-bg: #e61a1a;
+            --input-bg: #f0f2f5;
+            --user-msg-bg: #e61a1a;
+            --user-msg-text: #ffffff;
+            --bot-msg-bg: #f0f2f5;
+            --bot-msg-text: #1a1a2e;
+            --online-dot: #27ae60;
+            --offline-dot: #e74c3c;
+            --typing-dot: #6c5ce7;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0e1621;
+            --surface: #1a2634;
+            --surface-2: #1e2a3a;
+            --surface-3: #25323f;
+            --text: #eaf0f6;
+            --text-secondary: #a2b6cc;
+            --text-light: #6a7f94;
+            --border: #324353;
+            --shadow: 0 8px 32px rgba(0,0,0,0.4);
+            --shadow-hover: 0 12px 48px rgba(0,0,0,0.5);
+            --primary: #e61a1a;
+            --primary-hover: #ff3333;
+            --primary-light: rgba(230,26,26,0.2);
+            --ai-color: #8b7cf7;
+            --ai-light: rgba(108,92,231,0.2);
+            --header-bg: #c41616;
+            --input-bg: #1e2a3a;
+            --user-msg-bg: #e61a1a;
+            --user-msg-text: #ffffff;
+            --bot-msg-bg: #1e2a3a;
+            --bot-msg-text: #eaf0f6;
+        }
+
+        body { background: var(--bg); color: var(--text); padding: 0; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+        /* ===== HEADER ===== */
+        .header-top {
+            background: var(--header-bg);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease;
+        }
+        @keyframes slideDown {
+            0% { transform: translateY(-100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-left .back-btn {
+            color: white;
+            font-size: 1.3rem;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-left .back-btn:hover { background: rgba(255,255,255,0.25); transform: scale(1.05); }
+
+        .header-left .bot-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            animation: pulseIcon 2s ease-in-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header-left .title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-left .title .status {
+            font-size: 0.55rem;
+            font-weight: 400;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .header-left .title .status .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--online-dot);
+            display: inline-block;
+            animation: blinkDot 1.5s ease-in-out infinite;
+        }
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-right button {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .header-right button:hover { background: rgba(255,255,255,0.25); transform: scale(1.05); }
+        .header-right button.active { background: rgba(255,255,255,0.3); }
+
+        .header-right .lang-btn {
+            border-radius: 30px;
+            padding: 0 14px;
+            width: auto;
+            gap: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* ===== CHAT ===== */
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+        }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* ===== MESSAGES ===== */
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            animation: messageIn 0.4s ease;
+            position: relative;
+        }
+        @keyframes messageIn {
+            0% { opacity: 0; transform: translateY(15px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--user-msg-bg);
+            color: var(--user-msg-text);
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(230,26,26,0.2);
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: var(--bot-msg-bg);
+            color: var(--bot-msg-text);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow);
+        }
+
+        .message .msg-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .message.bot .msg-header {
+            color: var(--ai-color);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .message.bot .msg-header i {
+            font-size: 1rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .message .msg-text {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .message .msg-time {
+            font-size: 0.55rem;
+            opacity: 0.5;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+
+        /* ===== TYPING ===== */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--bot-msg-bg);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            align-self: flex-start;
+            animation: messageIn 0.3s ease;
+        }
+        .typing-indicator .dots {
+            display: flex;
+            gap: 4px;
+        }
+        .typing-indicator .dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--typing-dot);
+            animation: typingDot 1.4s infinite;
+        }
+        .typing-indicator .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator .dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        .typing-indicator .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .quick-actions button {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .quick-actions button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* ===== SUGGESTIONS ===== */
+        .suggestions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 8px 0;
+        }
+        .suggestions button {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow);
+        }
+        .suggestions button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        .suggestions button i { margin-right: 4px; }
+
+        /* ===== INPUT ===== */
+        .chat-input {
+            display: flex;
+            gap: 8px;
+            padding: 10px 4px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+        .chat-input .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            padding: 0 16px;
+        }
+        .chat-input .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230,26,26,0.1);
+        }
+        .chat-input .input-wrapper i {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        .chat-input .input-wrapper input {
+            flex: 1;
+            border: none;
+            padding: 10px 12px;
+            background: transparent;
+            font-size: 0.9rem;
+            outline: none;
+            color: var(--text);
+        }
+        .chat-input .input-wrapper input::placeholder {
+            color: var(--text-light);
+        }
+
+        .chat-input .send-btn {
+            padding: 10px 22px;
+            border-radius: 30px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        .chat-input .send-btn:hover {
+            background: var(--primary-hover);
+            transform: scale(1.03);
+        }
+        .chat-input .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .chat-input .send-btn i { font-size: 0.9rem; }
+
+        /* ===== WELCOME ===== */
+        .welcome-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+            animation: fadeIn 0.6s ease;
+            text-align: center;
+        }
+        .welcome-card .welcome-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .welcome-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        .welcome-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .welcome-card .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .welcome-card .features .feature {
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-align: center;
+            transition: 0.3s;
+            cursor: default;
+        }
+        .welcome-card .features .feature:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .welcome-card .features .feature i {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            color: var(--ai-color);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            color: var(--text);
+            padding: 10px 24px;
+            border-radius: 50px;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--border);
+            z-index: 300;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: none;
+            max-width: 92%;
+            text-align: center;
+            animation: toastIn 0.4s ease;
+        }
+        .toast.show { display: block; }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .header-top { padding: 10px 14px; }
+            .header-left .title { font-size: 0.9rem; }
+            .header-left .back-btn { width: 34px; height: 34px; font-size: 1rem; }
+            .header-left .bot-icon { width: 34px; height: 34px; font-size: 1rem; }
+            .header-right button { width: 32px; height: 32px; font-size: 0.8rem; }
+            .header-right .lang-btn { padding: 0 10px; font-size: 0.6rem; }
+            .chat-container { height: calc(100vh - 72px); padding: 8px; }
+            .message { max-width: 92%; padding: 10px 14px; }
+            .message .msg-text { font-size: 0.85rem; }
+            .chat-input .input-wrapper { padding: 0 12px; }
+            .chat-input .input-wrapper input { padding: 8px 10px; font-size: 0.8rem; }
+            .chat-input .send-btn { padding: 8px 16px; font-size: 0.75rem; }
+            .suggestions button { font-size: 0.6rem; padding: 4px 12px; }
+            .welcome-card { padding: 16px; }
+            .welcome-card .features { grid-template-columns: repeat(3, 1fr); }
+            .welcome-card .features .feature { padding: 8px 4px; font-size: 0.6rem; }
+        }
+
+        @media (max-width: 400px) {
+            .welcome-card .features { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header-top">
+        <div class="header-left">
+            <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+            <div class="bot-icon"><i class="fas fa-robot"></i></div>
+            <div class="title">
+                FaithBot
+                <span class="status"><span class="dot"></span> <span id="statusLabel">En ligne</span></span>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="lang-btn" id="langBtn"><i class="fas fa-globe"></i> <span id="langLabel">FR</span></button>
+            <button id="themeBtn"><i class="fas fa-moon" id="themeIcon"></i></button>
+            <button id="configBtn"><i class="fas fa-cog"></i></button>
+        </div>
+    </header>
+
+    <!-- ===== CHAT ===== -->
+    <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages -->
+        </div>
+
+        <div class="suggestions" id="suggestions">
+            <button data-text="Comment publier une annonce ?"><i class="fas fa-plus-circle"></i> Publier</button>
+            <button data-text="Estimer le prix de mon article"><i class="fas fa-calculator"></i> Prix</button>
+            <button data-text="Corriger mon texte"><i class="fas fa-spell-check"></i> Corriger</button>
+            <button data-text="Idées de titres pour mon article"><i class="fas fa-lightbulb"></i> Titres</button>
+            <button data-text="Quels services sont disponibles ?"><i class="fas fa-tools"></i> Services</button>
+        </div>
+
+        <div class="chat-input">
+            <div class="input-wrapper">
+                <i class="fas fa-pen"></i>
+                <input type="text" id="chatInput" placeholder="Écrivez votre message..." />
+            </div>
+            <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i> Envoyer</button>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        // FAITHBOT - NOUVEAU DESIGN
+        // ============================================================
+
+        // ============================================================
+        // CONFIGURATION
+        // ============================================================
+        var AI_CONFIG = {
+            provider: 'custom',
+            openai: { apiKey: '', model: 'gpt-3.5-turbo' },
+            gemini: { apiKey: '', model: 'gemini-pro' },
+            custom: { enabled: true }
+        };
+
+        // ============================================================
+        // TRADUCTIONS
+        // ============================================================
+        var translations = {
+            fr: {
+                title: 'FaithBot',
+                status: 'En ligne',
+                placeholder: 'Écrivez votre message...',
+                send: 'Envoyer',
+                welcome: 'Bonjour ! Je suis FaithBot, votre assistant IA.',
+                welcomeDesc: 'Je peux vous aider à publier des annonces, estimer des prix, corriger vos textes et plus encore.',
+                features: {
+                    publish: 'Publier',
+                    price: 'Prix',
+                    correct: 'Corriger',
+                    titles: 'Titres',
+                    services: 'Services',
+                    help: 'Aide'
+                },
+                suggestions: {
+                    publish: 'Comment publier une annonce ?',
+                    price: 'Estimer le prix de mon article',
+                    correct: 'Corriger mon texte',
+                    titles: 'Idées de titres pour mon article',
+                    services: 'Quels services sont disponibles ?'
+                }
+            },
+            en: {
+                title: 'FaithBot',
+                status: 'Online',
+                placeholder: 'Type your message...',
+                send: 'Send',
+                welcome: 'Hello! I am FaithBot, your AI assistant.',
+                welcomeDesc: 'I can help you publish ads, estimate prices, correct your texts and more.',
+                features: {
+                    publish: 'Publish',
+                    price: 'Price',
+                    correct: 'Correct',
+                    titles: 'Titles',
+                    services: 'Services',
+                    help: 'Help'
+                },
+                suggestions: {
+                    publish: 'How to publish an ad?',
+                    price: 'Estimate the price of my item',
+                    correct: 'Correct my text',
+                    titles: 'Title ideas for my item',
+                    services: 'What services are available?'
+                }
+            }
+        };
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        var currentLang = localStorage.getItem('faithmarket-lang') || 'fr';
+        var currentTheme = localStorage.getItem('faithmarket-theme') || 'light';
+        var isProcessing = false;
+        var messages = [];
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var messagesContainer = document.getElementById('chatMessages');
+        var chatInput = document.getElementById('chatInput');
+        var sendBtn = document.getElementById('sendBtn');
+        var backBtn = document.getElementById('backBtn');
+        var langBtn = document.getElementById('langBtn');
+        var langLabel = document.getElementById('langLabel');
+        var themeBtn = document.getElementById('themeBtn');
+        var themeIcon = document.getElementById('themeIcon');
+        var configBtn = document.getElementById('configBtn');
+        var statusLabel = document.getElementById('statusLabel');
+        var toast = document.getElementById('toast');
+        var toastTimeout = null;
+
+        var suggestionButtons = document.querySelectorAll('#suggestions button');
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('faithmarket-theme', theme);
+            themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        setTheme(currentTheme);
+
+        themeBtn.addEventListener('click', function() {
+            setTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+
+        // ============================================================
+        // LANGUAGE
+        // ============================================================
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('faithmarket-lang', lang);
+            langLabel.textContent = lang.toUpperCase();
+            updateLanguage();
+            // Re-render messages
+            renderMessages();
+        }
+
+        function updateLanguage() {
+            var t = translations[currentLang];
+            document.querySelector('.title').innerHTML = 'FaithBot <span class="status"><span class="dot"></span> ' + t.status + '</span>';
+            statusLabel.textContent = t.status;
+            chatInput.placeholder = t.placeholder;
+            sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> ' + t.send;
+
+            // Suggestions
+            var s = t.suggestions;
+            var btns = document.querySelectorAll('#suggestions button');
+            if (btns.length >= 5) {
+                btns[0].innerHTML = '<i class="fas fa-plus-circle"></i> ' + t.features.publish;
+                btns[0].setAttribute('data-text', s.publish);
+                btns[1].innerHTML = '<i class="fas fa-calculator"></i> ' + t.features.price;
+                btns[1].setAttribute('data-text', s.price);
+                btns[2].innerHTML = '<i class="fas fa-spell-check"></i> ' + t.features.correct;
+                btns[2].setAttribute('data-text', s.correct);
+                btns[3].innerHTML = '<i class="fas fa-lightbulb"></i> ' + t.features.titles;
+                btns[3].setAttribute('data-text', s.titles);
+                btns[4].innerHTML = '<i class="fas fa-tools"></i> ' + t.features.services;
+                btns[4].setAttribute('data-text', s.services);
+            }
+        }
+
+        langBtn.addEventListener('click', function() {
+            setLanguage(currentLang === 'fr' ? 'en' : 'fr');
+        });
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(msg, type, duration) {
+            duration = duration || 3000;
+            toast.textContent = msg;
+            toast.className = 'toast';
+            if (type) toast.classList.add(type);
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(function() { toast.classList.remove('show'); }, duration);
+        }
+
+        // ============================================================
+        // MESSAGES
+        // ============================================================
+        function addMessage(text, isUser, quickActions) {
+            var div = document.createElement('div');
+            div.className = 'message ' + (isUser ? 'user' : 'bot');
+
+            var time = new Date();
+            var timeStr = time.getHours().toString().padStart(2, '0') + ':' + 
+                          time.getMinutes().toString().padStart(2, '0');
+
+            var msgHtml = '';
+
+            if (!isUser) {
+                msgHtml += `
+                    <div class="msg-header">
+                        <i class="fas fa-robot"></i> FaithBot
+                    </div>
+                `;
+            }
+
+            msgHtml += `<div class="msg-text">${text}</div>`;
+            msgHtml += `<span class="msg-time">${timeStr}</span>`;
+
+            div.innerHTML = msgHtml;
+
+            // Actions rapides
+            if (!isUser && quickActions && quickActions.length > 0) {
+                var actionsDiv = document.createElement('div');
+                actionsDiv.className = 'quick-actions';
+                quickActions.forEach(function(action) {
+                    var btn = document.createElement('button');
+                    btn.textContent = action.label;
+                    btn.addEventListener('click', function() {
+                        chatInput.value = action.value;
+                        sendMessage();
+                    });
+                    actionsDiv.appendChild(btn);
+                });
+                div.appendChild(actionsDiv);
+            }
+
+            messages.push({ text: text, isUser: isUser, time: timeStr });
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function renderMessages() {
+            // Garder seulement le message de bienvenue si aucun message
+            if (messages.length === 0) {
+                showWelcome();
+                return;
+            }
+            messagesContainer.innerHTML = '';
+            messages.forEach(function(msg) {
+                var div = document.createElement('div');
+                div.className = 'message ' + (msg.isUser ? 'user' : 'bot');
+                var msgHtml = '';
+                if (!msg.isUser) {
+                    msgHtml += `
+                        <div class="msg-header">
+                            <i class="fas fa-robot"></i> FaithBot
+                        </div>
+                    `;
+                }
+                msgHtml += `<div class="msg-text">${msg.text}</div>`;
+                msgHtml += `<span class="msg-time">${msg.time}</span>`;
+                div.innerHTML = msgHtml;
+                messagesContainer.appendChild(div);
+            });
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showWelcome() {
+            var t = translations[currentLang];
+            var div = document.createElement('div');
+            div.className = 'welcome-card';
+            div.innerHTML = `
+                <span class="welcome-icon"><i class="fas fa-robot"></i></span>
+                <h2>${t.welcome}</h2>
+                <p>${t.welcomeDesc}</p>
+                <div class="features">
+                    <div class="feature"><i class="fas fa-plus-circle"></i> ${t.features.publish}</div>
+                    <div class="feature"><i class="fas fa-calculator"></i> ${t.features.price}</div>
+                    <div class="feature"><i class="fas fa-spell-check"></i> ${t.features.correct}</div>
+                    <div class="feature"><i class="fas fa-lightbulb"></i> ${t.features.titles}</div>
+                    <div class="feature"><i class="fas fa-tools"></i> ${t.features.services}</div>
+                    <div class="feature"><i class="fas fa-question-circle"></i> ${t.features.help}</div>
+                </div>
+            `;
+            messagesContainer.innerHTML = '';
+            messagesContainer.appendChild(div);
+        }
+
+        function addTypingIndicator() {
+            var div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'typingIndicator';
+            div.innerHTML = `
+                <div class="dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="label">${translations[currentLang].status}</span>
+            `;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            var indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        // ============================================================
+        // IA - LOGIQUE LOCALE
+        // ============================================================
+        function getLocalAIResponse(message) {
+            var lowerMsg = message.toLowerCase();
+
+            if (lowerMsg.includes('publier') || lowerMsg.includes('annonce') || lowerMsg.includes('comment')) {
+                return {
+                    text: "📝 Pour publier une annonce sur FaithMarket :\n\n1️⃣ Connectez-vous à votre compte\n2️⃣ Allez dans la section 'Boutique'\n3️⃣ Cliquez sur 'Ajouter un article'\n4️⃣ Remplissez le formulaire (titre, prix, description, image)\n5️⃣ Cliquez sur 'Publier'\n\nVotre annonce apparaîtra immédiatement sur la page d'accueil ! 🚀",
+                    actions: [
+                        { label: '📱 Aller à la boutique', value: 'Comment accéder à ma boutique ?' },
+                        { label: '📸 Ajouter une image', value: 'Comment ajouter une image ?' }
+                    ]
+                };
+            }
+
+            if (lowerMsg.includes('prix') || lowerMsg.includes('estimation') || lowerMsg.includes('combien')) {
+                return {
+                    text: "💰 Pour estimer le prix de votre article :\n\n• Comparez avec des annonces similaires\n• Tenez compte de l'état (neuf, bon état, usé)\n• Considérez la marque et la rareté\n• Regardez les prix sur d'autres plateformes\n\n💡 Conseil : Mettez un prix légèrement plus élevé pour pouvoir négocier !",
+                    actions: [
+                        { label: '📊 Voir les tendances', value: 'Tendances des prix' },
+                        { label: '💡 Conseils de vente', value: 'Conseils pour vendre' }
+                    ]
+                };
+            }
+
+            if (lowerMsg.includes('titre') || lowerMsg.includes('suggestion') || lowerMsg.includes('nom')) {
+                return {
+                    text: "💡 Suggestions de titres accrocheurs :\n\n• Utilisez des mots-clés importants\n• Mentionnez la marque et le modèle\n• Indiquez l'état (neuf, comme neuf)\n• Ajoutez la couleur ou la taille\n• Soyez précis et honnête\n\n📱 Exemple : 'iPhone 13 Pro 256Go - Comme neuf - Garantie'",
+                    actions: [
+                        { label: '✏️ Corriger mon titre', value: 'Corriger mon titre' },
+                        { label: '🔍 Exemples de titres', value: 'Exemples de titres' }
+                    ]
+                };
+            }
+
+            if (lowerMsg.includes('corriger') || lowerMsg.includes('orthographe') || lowerMsg.includes('texte')) {
+                return {
+                    text: "✏️ Pour corriger votre texte :\n\n• Relisez-vous attentivement\n• Utilisez un correcteur orthographique\n• Vérifiez la grammaire et la conjugaison\n• Évitez les abréviations SMS\n• Soyez clair et concis\n\n💡 Envoyez-moi le texte à corriger et je vous aide !",
+                    actions: [
+                        { label: '📝 Envoyer un texte', value: 'Corriger ce texte' },
+                        { label: '📚 Règles d\'écriture', value: 'Conseils d\'écriture' }
+                    ]
+                };
+            }
+
+            if (lowerMsg.includes('service') || lowerMsg.includes('prestation')) {
+                return {
+                    text: "🛠️ Les services sur FaithMarket :\n\n• Développement Web & Mobile\n• Graphisme & Design\n• Réparation (téléphone, ordinateur)\n• Photographie & Vidéo\n• Coiffure & Maquillage\n• Plomberie & Électricité\n• Et bien d'autres !\n\n📢 Publiez votre service gratuitement dans la section 'Services'.",
+                    actions: [
+                        { label: '📱 Voir les services', value: 'Services disponibles' },
+                        { label: '📝 Publier un service', value: 'Comment publier un service ?' }
+                    ]
+                };
+            }
+
+            if (lowerMsg.includes('bonjour') || lowerMsg.includes('salut') || lowerMsg.includes('hello')) {
+                return {
+                    text: "👋 Bonjour ! Je suis FaithBot, votre assistant IA.\n\nJe peux vous aider à :\n• Publier des annonces\n• Estimer des prix\n• Corriger vos textes\n• Suggérer des titres\n• Répondre à vos questions\n\nQue puis-je faire pour vous aujourd'hui ? 😊",
+                    actions: [
+                        { label: '📝 Publier une annonce', value: 'Comment publier une annonce ?' },
+                        { label: '💰 Estimation prix', value: 'Estimer le prix' },
+                        { label: '✏️ Corriger mon texte', value: 'Corriger mon texte' }
+                    ]
+                };
+            }
+
+            return {
+                text: "🤔 Je n'ai pas bien compris votre question.\n\nVoici ce que je peux faire pour vous :\n• 📝 Publier une annonce\n• 💰 Estimer un prix\n• ✏️ Corriger un texte\n• 💡 Suggestions de titres\n• 🛠️ Infos sur les services\n\nPosez-moi une question plus précise !",
+                actions: [
+                    { label: '📝 Publier une annonce', value: 'Comment publier une annonce ?' },
+                    { label: '💰 Estimation prix', value: 'Estimer le prix' },
+                    { label: '✏️ Corriger mon texte', value: 'Corriger mon texte' },
+                    { label: '🛠️ Services', value: 'Services disponibles' }
+                ]
+            };
+        }
+
+        // ============================================================
+        // APPEL IA
+        // ============================================================
+        function callAI(message) {
+            return new Promise(function(resolve, reject) {
+                var response = getLocalAIResponse(message);
+                resolve(response);
+            });
+        }
+
+        // ============================================================
+        // ENVOYER UN MESSAGE
+        // ============================================================
+        function sendMessage() {
+            var text = chatInput.value.trim();
+            if (!text || isProcessing) return;
+
+            addMessage(text, true);
+            chatInput.value = '';
+            isProcessing = true;
+            sendBtn.disabled = true;
+
+            addTypingIndicator();
+
+            callAI(text)
+                .then(function(response) {
+                    removeTypingIndicator();
+                    addMessage(response.text, false, response.actions || []);
+                    isProcessing = false;
+                    sendBtn.disabled = false;
+                    chatInput.focus();
+                })
+                .catch(function(error) {
+                    removeTypingIndicator();
+                    console.error('Erreur IA:', error);
+                    addMessage("❌ Désolé, je rencontre un problème technique. Veuillez réessayer plus tard.", false);
+                    isProcessing = false;
+                    sendBtn.disabled = false;
+                });
+        }
+
+        // ============================================================
+        // EVENTS
+        // ============================================================
+        sendBtn.addEventListener('click', sendMessage);
+
+        chatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        suggestionButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var text = this.getAttribute('data-text');
+                chatInput.value = text;
+                sendMessage();
+            });
+        });
+
+        backBtn.addEventListener('click', function() {
+            window.history.back();
+        });
+
+        configBtn.addEventListener('click', function() {
+            window.location.href = 'faithbot-config.html';
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        // Appliquer la langue
+        updateLanguage();
+
+        // Afficher le message de bienvenue
+        showWelcome();
+
+        console.log('✅ FaithBot - Nouveau design prêt !');
+        console.log('🌓 Mode:', currentTheme);
+        console.log('🌐 Langue:', currentLang);
+    </script>
+
+</body>
+</html>

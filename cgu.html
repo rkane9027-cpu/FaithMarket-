@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>CGU • FaithMarket</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --surface-2: #f0f2f5;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --border: #e8eaed;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --radius: 12px;
+            --primary: #e61a1a;
+            --primary-hover: #c41616;
+            --header-bg: #e61a1a;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0e1621;
+            --surface: #1a2634;
+            --surface-2: #25323f;
+            --text: #eaf0f6;
+            --text-secondary: #a2b6cc;
+            --border: #324353;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --header-bg: #c41616;
+            --primary: #e61a1a;
+            --primary-hover: #ff3333;
+        }
+
+        body { background: var(--bg); color: var(--text); padding: 0 0 80px 0; min-height: 100vh; }
+
+        .header-top {
+            background: var(--header-bg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top .back-btn { color: white; font-size: 1.2rem; background: none; border: none; cursor: pointer; }
+        .header-top .title { color: white; font-size: 1.1rem; font-weight: 600; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+        .legal-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .legal-card h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        .legal-card .date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .legal-card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 16px 0 8px;
+            color: var(--text);
+        }
+        .legal-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+        .legal-card ul {
+            padding-left: 20px;
+            margin: 8px 0 12px;
+        }
+        .legal-card ul li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 4px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 100;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            background: none;
+            gap: 2px;
+        }
+        .bottom-nav .nav-item i { font-size: 1.1rem; }
+        .bottom-nav .nav-item:hover, .bottom-nav .nav-item.active { color: var(--primary); }
+
+        @media (max-width: 600px) {
+            .container { padding: 12px; }
+            .legal-card { padding: 16px; }
+            .legal-card h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-top">
+        <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+        <span class="title">Conditions Générales</span>
+        <span style="width:30px;"></span>
+    </header>
+
+    <div class="container">
+        <div class="legal-card">
+            <h1>📋 Conditions Générales d'Utilisation</h1>
+            <div class="date">Dernière mise à jour : 23 juin 2026</div>
+
+            <h2>1. Présentation</h2>
+            <p>FaithMarket est une plateforme de marketplace permettant aux utilisateurs de publier et consulter des annonces de vente de produits et services en Côte d'Ivoire.</p>
+
+            <h2>2. Acceptation des conditions</h2>
+            <p>En utilisant FaithMarket, vous acceptez pleinement les présentes conditions générales d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.</p>
+
+            <h2>3. Inscription et compte</h2>
+            <ul>
+                <li>Vous devez fournir des informations exactes et à jour lors de votre inscription.</li>
+                <li>Vous êtes responsable de la confidentialité de votre compte et de votre mot de passe.</li>
+                <li>Vous êtes responsable de toutes les activités effectuées sous votre compte.</li>
+                <li>Vous devez avoir au moins 18 ans pour utiliser FaithMarket.</li>
+            </ul>
+
+            <h2>4. Publications</h2>
+            <ul>
+                <li>Vous êtes seul responsable du contenu de vos annonces.</li>
+                <li>Les annonces doivent être conformes à la législation ivoirienne.</li>
+                <li>Il est interdit de publier des annonces frauduleuses ou illégales.</li>
+                <li>FaithMarket se réserve le droit de supprimer toute annonce non conforme.</li>
+            </ul>
+
+            <h2>5. Transactions</h2>
+            <ul>
+                <li>FaithMarket est une plateforme de mise en relation. Les transactions se font directement entre acheteurs et vendeurs.</li>
+                <li>FaithMarket n'est pas responsable des transactions effectuées entre utilisateurs.</li>
+                <li>Les paiements et livraisons sont à la charge des parties.</li>
+            </ul>
+
+            <h2>6. Protection des données</h2>
+            <p>Vos données personnelles sont traitées conformément à notre <a href="politique-confidentialite.html" style="color:var(--primary);text-decoration:underline;">Politique de Confidentialité</a>.</p>
+
+            <h2>7. Responsabilité</h2>
+            <p>FaithMarket est fournie "en l'état". Nous ne garantissons pas que la plateforme sera exempte d'erreurs ou de interruptions. Notre responsabilité est limitée dans la mesure maximale autorisée par la loi.</p>
+
+            <h2>8. Modifications</h2>
+            <p>FaithMarket se réserve le droit de modifier ces conditions à tout moment. Les modifications seront notifiées aux utilisateurs.</p>
+
+            <h2>9. Contact</h2>
+            <p>Pour toute question concernant ces conditions, contactez-nous à : <strong>rkane9027@gmail.com</strong></p>
+
+            <h2>10. Loi applicable</h2>
+            <p>Les présentes conditions sont régies par le droit ivoirien. Tout litige sera porté devant les tribunaux compétents d'Abidjan, Côte d'Ivoire.</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" id="navHome"><i class="fas fa-home"></i> Accueil</button>
+        <button class="nav-item" id="navCGU"><i class="fas fa-file-contract"></i> CGU</button>
+        <button class="nav-item" id="navPrivacy"><i class="fas fa-lock"></i> Confidentialité</button>
+        <button class="nav-item" id="navAbout"><i class="fas fa-info-circle"></i> À propos</button>
+    </nav>
+
+    <script>
+        document.getElementById('backBtn').addEventListener('click', function() {
+            window.history.back();
+        });
+        document.getElementById('navHome').addEventListener('click', function() {
+            window.location.href = 'ind.html';
+        });
+        document.getElementById('navCGU').addEventListener('click', function() {
+            window.location.href = 'cgu.html';
+        });
+        document.getElementById('navPrivacy').addEventListener('click', function() {
+            window.location.href = 'politique-confidentialite.html';
+        });
+        document.getElementById('navAbout').addEventListener('click', function() {
+            window.location.href = 'a-propos.html';
+        });
+    </script>
+
+</body>
+</html>

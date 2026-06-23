@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Publier un service • FaithMarket</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --surface-2: #f0f2f5;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --border: #e8eaed;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --primary: #e61a1a;
+            --primary-hover: #c41616;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --header-bg: #e61a1a;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0e1621;
+            --surface: #1a2634;
+            --surface-2: #25323f;
+            --text: #eaf0f6;
+            --text-secondary: #a2b6cc;
+            --border: #324353;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --header-bg: #c41616;
+            --primary: #e61a1a;
+            --primary-hover: #ff3333;
+        }
+
+        body { background: var(--bg); color: var(--text); padding: 0 0 80px 0; min-height: 100vh; }
+
+        .header-top {
+            background: var(--header-bg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top .back-btn { color: white; font-size: 1.2rem; background: none; border: none; cursor: pointer; }
+        .header-top .title { color: white; font-size: 1.1rem; font-weight: 600; }
+
+        .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 4px; color: var(--text-secondary); }
+        .form-group label .required { color: var(--danger); }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230,26,26,0.08);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group .file-input-wrapper { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .form-group .file-input-wrapper input[type="file"] { flex: 1; padding: 8px; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface-2); font-size: 0.8rem; }
+        .form-group .file-preview { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); display: none; }
+        .form-group .image-info { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+        .form-group .image-info.success { color: var(--success); }
+        .form-group .image-info.error { color: var(--danger); }
+        .form-group .helper { font-size: 0.65rem; color: var(--text-secondary); margin-top: 2px; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .progress-container {
+            display: none;
+            margin: 8px 0;
+            width: 100%;
+            background: var(--surface-2);
+            border-radius: 8px;
+            overflow: hidden;
+            height: 4px;
+        }
+        .progress-container.active { display: block; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+
+        .toast {
+            position: fixed;
+            bottom: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            color: var(--text);
+            padding: 8px 20px;
+            border-radius: 50px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+            border: 1px solid var(--border);
+            z-index: 300;
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: none;
+            max-width: 92%;
+            text-align: center;
+        }
+        .toast.show { display: block; }
+
+        @media (max-width: 600px) {
+            .container { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-top">
+        <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+        <span class="title">Publier un service</span>
+        <span style="width:30px;"></span>
+    </header>
+
+    <div class="container">
+        <form id="publishForm">
+            <div class="form-group">
+                <label>Nom du service <span class="required">*</span></label>
+                <input type="text" id="serviceTitle" placeholder="Ex: Création de sites web" required />
+            </div>
+
+            <div class="form-group">
+                <label>Catégorie <span class="required">*</span></label>
+                <select id="serviceCategory" required>
+                    <option value="">Sélectionnez une catégorie</option>
+                    <option value="Développeur Web">💻 Développeur Web</option>
+                    <option value="Développeur Mobile">📱 Développeur Mobile</option>
+                    <option value="Graphiste">🎨 Graphiste</option>
+                    <option value="Designer UI/UX">✨ Designer UI/UX</option>
+                    <option value="Réparateur de téléphone">📱 Réparateur de téléphone</option>
+                    <option value="Réparateur d'ordinateur">💻 Réparateur d'ordinateur</option>
+                    <option value="Photographe">📷 Photographe</option>
+                    <option value="Vidéaste">🎥 Vidéaste</option>
+                    <option value="Couturier">🧵 Couturier</option>
+                    <option value="Coiffeur">💇 Coiffeur</option>
+                    <option value="Maquilleur">💄 Maquilleur</option>
+                    <option value="Plombier">🔧 Plombier</option>
+                    <option value="Électricien">⚡ Électricien</option>
+                    <option value="Menuisier">🔨 Menuisier</option>
+                    <option value="Peintre">🎨 Peintre</option>
+                    <option value="Enseignant">📚 Enseignant</option>
+                    <option value="Traducteur">🌍 Traducteur</option>
+                    <option value="Community Manager">📢 Community Manager</option>
+                    <option value="Agent immobilier">🏠 Agent immobilier</option>
+                    <option value="Chauffeur">🚗 Chauffeur</option>
+                    <option value="Autres">📌 Autres</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Description <span class="required">*</span></label>
+                <textarea id="serviceDesc" placeholder="Décrivez votre service en détail..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Prix (FCFA)</label>
+                <input type="number" id="servicePrice" placeholder="Ex: 15000 (laisser vide si prix sur devis)" />
+                <div class="helper">Laissez vide si le prix est sur devis</div>
+            </div>
+
+            <div class="form-group">
+                <label>Ville <span class="required">*</span></label>
+                <input type="text" id="serviceCity" placeholder="Ex: Abidjan" required />
+            </div>
+
+            <div class="form-group">
+                <label>Numéro WhatsApp <span class="required">*</span></label>
+                <input type="text" id="servicePhone" placeholder="Ex: 0501229674" required />
+                <div class="helper">Les clients vous contacteront via WhatsApp</div>
+            </div>
+
+            <div class="form-group">
+                <label>Disponibilité</label>
+                <select id="serviceAvailability">
+                    <option value="Disponible">Disponible</option>
+                    <option value="En cours">En cours</option>
+                    <option value="Indisponible">Indisponible</option>
+                    <option value="Sur rendez-vous">Sur rendez-vous</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Logo / Photo</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="serviceImage" accept="image/*" />
+                    <img id="imagePreview" class="file-preview" alt="Aperçu" />
+                </div>
+                <div class="image-info" id="imageInfo">📸 Format JPG/PNG, max 5MB</div>
+            </div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">Publier le service</button>
+        </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        // FAITHMARKET - PUBLIER UN SERVICE CORRIGÉ
+        // ============================================================
+
+        var firebaseConfig = {
+            apiKey: "AIzaSyBI5J1jtVdRa_2ZP_s3vao-QulBMpLWVmk",
+            authDomain: "hoopci.firebaseapp.com",
+            projectId: "hoopci",
+            storageBucket: "hoopci.firebasestorage.app",
+            messagingSenderId: "200813723178",
+            appId: "1:200813723178:web:91ab9102cf45fb11e94d53"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        var db = firebase.firestore();
+        var auth = firebase.auth();
+        var storage = firebase.storage();
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var backBtn = document.getElementById('backBtn');
+        var publishForm = document.getElementById('publishForm');
+        var serviceTitle = document.getElementById('serviceTitle');
+        var serviceCategory = document.getElementById('serviceCategory');
+        var serviceDesc = document.getElementById('serviceDesc');
+        var servicePrice = document.getElementById('servicePrice');
+        var serviceCity = document.getElementById('serviceCity');
+        var servicePhone = document.getElementById('servicePhone');
+        var serviceAvailability = document.getElementById('serviceAvailability');
+        var serviceImage = document.getElementById('serviceImage');
+        var imagePreview = document.getElementById('imagePreview');
+        var imageInfo = document.getElementById('imageInfo');
+        var submitBtn = document.getElementById('submitBtn');
+        var progressContainer = document.getElementById('progressContainer');
+        var progressBar = document.getElementById('progressBar');
+
+        var toast = document.getElementById('toast');
+        var toastTimeout = null;
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        var currentUser = null;
+        var imageBase64 = null;
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(msg, duration) {
+            duration = duration || 3000;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(function() { toast.classList.remove('show'); }, duration);
+        }
+
+        // ============================================================
+        // COMPRESSION
+        // ============================================================
+        function compressImage(file, maxSizeKB) {
+            maxSizeKB = maxSizeKB || 800;
+            return new Promise(function(resolve, reject) {
+                var reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(e) {
+                    var img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        var quality = 0.7;
+                        var maxWidth = 600;
+                        var maxHeight = 600;
+
+                        function compressWithQuality(q) {
+                            var canvas = document.createElement('canvas');
+                            var width = img.width;
+                            var height = img.height;
+                            if (width > maxWidth) {
+                                height = (height * maxWidth) / width;
+                                width = maxWidth;
+                            }
+                            if (height > maxHeight) {
+                                width = (width * maxHeight) / height;
+                                height = maxHeight;
+                            }
+                            canvas.width = Math.round(width);
+                            canvas.height = Math.round(height);
+                            var ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            var compressed = canvas.toDataURL('image/jpeg', q);
+                            var sizeKB = compressed.length / 1024;
+                            if (sizeKB > maxSizeKB && q > 0.15) {
+                                return compressWithQuality(q - 0.08);
+                            }
+                            return compressed;
+                        }
+                        var result = compressWithQuality(0.7);
+                        resolve(result);
+                    };
+                    img.onerror = function() {
+                        reject(new Error('Impossible de charger l\'image'));
+                    };
+                };
+                reader.onerror = function() {
+                    reject(new Error('Impossible de lire le fichier'));
+                };
+            });
+        }
+
+        // ============================================================
+        // IMAGE HANDLING
+        // ============================================================
+        serviceImage.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            imagePreview.style.display = 'none';
+            imageBase64 = null;
+            imageInfo.className = 'image-info';
+
+            if (!file) {
+                imageInfo.textContent = '📸 Format JPG/PNG, max 5MB';
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                imageInfo.textContent = '❌ Image trop grande (max 5MB)';
+                imageInfo.className = 'image-info error';
+                this.value = '';
+                return;
+            }
+
+            imageInfo.textContent = '⏳ Compression en cours...';
+            imageInfo.className = 'image-info';
+
+            var tempReader = new FileReader();
+            tempReader.onload = function(ev) {
+                imagePreview.src = ev.target.result;
+                imagePreview.style.display = 'block';
+            };
+            tempReader.readAsDataURL(file);
+
+            compressImage(file, 600)
+                .then(function(compressed) {
+                    imageBase64 = compressed;
+                    var sizeKB = (compressed.length / 1024).toFixed(0);
+                    imagePreview.src = compressed;
+                    imageInfo.textContent = '✅ Image compressée (' + sizeKB + ' KB)';
+                    imageInfo.className = 'image-info success';
+                })
+                .catch(function(error) {
+                    console.error('Erreur compression:', error);
+                    imageInfo.textContent = '❌ Erreur de compression';
+                    imageInfo.className = 'image-info error';
+                    imageBase64 = null;
+                });
+        });
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        auth.onAuthStateChanged(function(user) {
+            if (!user) {
+                showToast('🔒 Connectez-vous pour publier un service');
+                setTimeout(function() { window.location.href = 'login.html'; }, 1500);
+                return;
+            }
+            currentUser = user;
+        });
+
+        // ============================================================
+        // PUBLISH
+        // ============================================================
+        publishForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!currentUser) {
+                showToast('🔒 Connectez-vous pour publier');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            var title = serviceTitle.value.trim();
+            var category = serviceCategory.value;
+            var description = serviceDesc.value.trim();
+            var price = servicePrice.value.trim();
+            var city = serviceCity.value.trim();
+            var phone = servicePhone.value.trim();
+            var availability = serviceAvailability.value;
+
+            // Validation
+            if (!title) { showToast('❌ Veuillez entrer le nom du service'); serviceTitle.focus(); return; }
+            if (!category) { showToast('❌ Veuillez sélectionner une catégorie'); serviceCategory.focus(); return; }
+            if (!description) { showToast('❌ Veuillez entrer une description'); serviceDesc.focus(); return; }
+            if (!city) { showToast('❌ Veuillez entrer la ville'); serviceCity.focus(); return; }
+            if (!phone) { showToast('❌ Veuillez entrer votre numéro WhatsApp'); servicePhone.focus(); return; }
+            if (phone.length < 8) { showToast('❌ Numéro WhatsApp invalide (8 chiffres minimum)'); servicePhone.focus(); return; }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Publication...';
+            progressContainer.classList.add('active');
+            progressBar.style.width = '20%';
+
+            var serviceData = {
+                title: title,
+                category: category,
+                description: description,
+                price: price || 'Sur devis',
+                city: city,
+                phone: phone,
+                availability: availability || 'Disponible',
+                sellerUid: currentUser.uid,
+                sellerEmail: currentUser.email,
+                sellerName: currentUser.displayName || currentUser.email.split('@')[0],
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                views: 0,
+                favorites: 0
+            };
+
+            progressBar.style.width = '40%';
+
+            if (imageBase64) {
+                serviceData.imageBase64 = imageBase64;
+                progressBar.style.width = '60%';
+            }
+
+            db.collection('services').add(serviceData)
+                .then(function() {
+                    progressBar.style.width = '100%';
+                    showToast('🎉 Service publié avec succès !');
+                    setTimeout(function() {
+                        window.location.href = 'services.html';
+                    }, 1000);
+                })
+                .catch(function(error) {
+                    console.error('Erreur:', error);
+                    showToast('❌ Erreur: ' + error.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Publier le service';
+                    progressContainer.classList.remove('active');
+                    progressBar.style.width = '0%';
+                });
+        });
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        backBtn.addEventListener('click', function() {
+            window.location.href = 'services.html';
+        });
+
+        console.log('✅ Page publication service prête !');
+    </script>
+
+</body>
+</html>

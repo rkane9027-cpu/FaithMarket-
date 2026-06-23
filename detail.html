@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Détail • FaithMarket</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --surface-2: #f0f2f5;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --border: #e8eaed;
+            --shadow: 0 4px 24px rgba(0,0,0,0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --primary: #e61a1a;
+            --primary-hover: #c41616;
+            --secondary: #ff6b00;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --whatsapp: #25D366;
+            --gold: #f1c40f;
+            --verified: #3498db;
+            --header-bg: #e61a1a;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0e1621;
+            --surface: #1a2634;
+            --surface-2: #25323f;
+            --text: #eaf0f6;
+            --text-secondary: #a2b6cc;
+            --border: #324353;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+            --header-bg: #c41616;
+            --primary: #e61a1a;
+            --primary-hover: #ff3333;
+        }
+
+        body { background: var(--bg); color: var(--text); padding: 0 0 80px 0; min-height: 100vh; }
+
+        .header-top {
+            background: var(--header-bg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.4s ease;
+        }
+        @keyframes slideDown {
+            0% { transform: translateY(-100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .header-top .back-btn { color: white; font-size: 1.3rem; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 50%; transition: 0.2s; }
+        .header-top .back-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+        .header-top .title { color: white; font-size: 1rem; font-weight: 600; }
+        .header-top .action-btn { color: white; font-size: 1.1rem; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 50%; transition: 0.2s; }
+        .header-top .action-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 12px; }
+
+        /* ===== SKELETON ===== */
+        .skeleton-detail { animation: shimmer 1.5s infinite; }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-detail .skeleton-img { width: 100%; height: 300px; border-radius: var(--radius-sm); background: var(--surface-2); margin-bottom: 16px; }
+        .skeleton-detail .skeleton-line { height: 20px; background: var(--surface-2); border-radius: 20px; margin-bottom: 10px; }
+        .skeleton-detail .skeleton-line.short { width: 60%; }
+        .skeleton-detail .skeleton-line.medium { width: 80%; }
+
+        /* ===== GALERIE ===== */
+        .gallery-container {
+            position: relative;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .gallery-main {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            background: var(--surface-2);
+        }
+        .gallery-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            cursor: zoom-in;
+        }
+        .gallery-main img:hover { transform: scale(1.03); }
+        .gallery-main .no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 4rem;
+            color: var(--text-secondary);
+            opacity: 0.3;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+        .gallery-nav:hover { background: rgba(0,0,0,0.7); transform: scale(1.1); }
+        .gallery-nav.prev { left: 12px; }
+        .gallery-nav.next { right: 12px; }
+        .gallery-nav.hidden { display: none; }
+
+        .gallery-thumbs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 12px;
+            overflow-x: auto;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+        .gallery-thumbs::-webkit-scrollbar { height: 3px; }
+        .gallery-thumbs::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        .gallery-thumbs .thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+            border: 2px solid transparent;
+            transition: 0.3s;
+            opacity: 0.6;
+        }
+        .gallery-thumbs .thumb:hover { opacity: 1; transform: scale(1.05); }
+        .gallery-thumbs .thumb.active { border-color: var(--primary); opacity: 1; }
+        .gallery-thumbs .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-thumbs .thumb .no-thumb { display: flex; align-items: center; justify-content: center; height: 100%; background: var(--surface-2); font-size: 1.2rem; color: var(--text-secondary); }
+
+        /* ===== ZOOM MODAL ===== */
+        .zoom-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeZoom 0.3s ease;
+        }
+        @keyframes fadeZoom {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .zoom-overlay.active { display: flex; }
+        .zoom-overlay img { max-width: 95%; max-height: 95%; object-fit: contain; border-radius: var(--radius-sm); }
+        .zoom-overlay .close-zoom {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(4px);
+        }
+        .zoom-overlay .close-zoom:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+        /* ===== CONTENU ===== */
+        .detail-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            animation: fadeUp 0.5s ease;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .detail-title { font-size: 1.5rem; font-weight: 700; flex: 1; min-width: 200px; }
+        .detail-price { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+
+        .detail-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .badge.available { background: var(--success); color: white; }
+        .badge.reserved { background: var(--gold); color: #1a1a2e; }
+        .badge.sold { background: var(--danger); color: white; }
+        .badge.unavailable { background: var(--text-secondary); color: white; }
+        .badge.category { background: var(--surface-2); color: var(--text-secondary); }
+
+        .detail-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .detail-meta span { display: flex; align-items: center; gap: 4px; }
+
+        .detail-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.7;
+            padding: 12px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-seller {
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.3s;
+        }
+        .detail-seller:hover { transform: scale(1.01); }
+        .detail-seller .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: white;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .detail-seller .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .detail-seller .info { flex: 1; }
+        .detail-seller .info .name { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+        .detail-seller .info .name .verified { color: var(--verified); font-size: 0.8rem; }
+        .detail-seller .info .stats { font-size: 0.7rem; color: var(--text-secondary); display: flex; gap: 12px; }
+
+        /* ===== ACTIONS ===== */
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .detail-actions .btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+        .detail-actions .btn:hover { transform: scale(1.03); }
+        .detail-actions .btn-wa { background: var(--whatsapp); color: white; }
+        .detail-actions .btn-wa:hover { background: #1da85e; }
+        .detail-actions .btn-fav { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .detail-actions .btn-fav:hover { background: var(--border); }
+        .detail-actions .btn-fav.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .detail-actions .btn-share { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .detail-actions .btn-share:hover { background: var(--border); }
+        .detail-actions .btn-report { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); font-size: 0.75rem; flex: 0.5; }
+        .detail-actions .btn-report:hover { background: var(--danger); color: white; border-color: var(--danger); }
+        /* === BOUTONS PROPRIÉTAIRE === */
+        .detail-actions .btn-delete { background: var(--danger); color: white; }
+        .detail-actions .btn-delete:hover { background: #c0392b; }
+        .detail-actions .btn-status { background: var(--secondary); color: white; }
+        .detail-actions .btn-status:hover { background: #e85d00; }
+
+        /* ===== PRODUITS SIMILAIRES ===== */
+        .similar-section {
+            margin-top: 20px;
+            animation: fadeUp 0.6s ease 0.3s both;
+        }
+        .similar-section h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .similar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .similar-card {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.3s;
+            animation: fadeUp 0.4s ease both;
+        }
+        .similar-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--primary); }
+        .similar-card .sim-img {
+            width: 100%;
+            height: 90px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .similar-card .sim-img img { width: 100%; height: 100%; object-fit: cover; }
+        .similar-card .sim-title { font-size: 0.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .similar-card .sim-price { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            color: var(--text);
+            padding: 10px 24px;
+            border-radius: 50px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+            border: 1px solid var(--border);
+            z-index: 300;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: none;
+            max-width: 92%;
+            text-align: center;
+            animation: toastIn 0.3s ease;
+        }
+        .toast.show { display: block; }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .gallery-main { height: 220px; }
+            .gallery-thumbs .thumb { width: 45px; height: 45px; }
+            .detail-title { font-size: 1.2rem; }
+            .detail-price { font-size: 1.4rem; }
+            .detail-content { padding: 14px; }
+            .detail-actions .btn { font-size: 0.75rem; padding: 8px 14px; min-width: 80px; }
+            .similar-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+            .gallery-nav { width: 32px; height: 32px; font-size: 0.9rem; }
+            .zoom-overlay .close-zoom { width: 40px; height: 40px; font-size: 1.2rem; top: 10px; right: 10px; }
+        }
+
+        @media (max-width: 400px) {
+            .gallery-main { height: 180px; }
+            .similar-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-top">
+        <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+        <span class="title" id="pageTitle">Détail de l'article</span>
+        <button class="action-btn" id="shareBtn"><i class="fas fa-share-alt"></i></button>
+    </header>
+
+    <div class="container" id="detailContainer">
+        <div class="skeleton-detail" id="skeletonLoader">
+            <div class="skeleton-img"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+        </div>
+        <div id="detailContent" style="display:none;"></div>
+    </div>
+
+    <div class="zoom-overlay" id="zoomOverlay">
+        <button class="close-zoom" id="closeZoom"><i class="fas fa-times"></i></button>
+        <img id="zoomImage" src="" alt="Zoom" />
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        // FAITHMARKET - PAGE DE DÉTAIL CORRIGÉE
+        // ============================================================
+
+        var firebaseConfig = {
+            apiKey: "AIzaSyBI5J1jtVdRa_2ZP_s3vao-QulBMpLWVmk",
+            authDomain: "hoopci.firebaseapp.com",
+            projectId: "hoopci",
+            storageBucket: "hoopci.firebasestorage.app",
+            messagingSenderId: "200813723178",
+            appId: "1:200813723178:web:91ab9102cf45fb11e94d53"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        var db = firebase.firestore();
+        var auth = firebase.auth();
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var skeleton = document.getElementById('skeletonLoader');
+        var detailContent = document.getElementById('detailContent');
+        var backBtn = document.getElementById('backBtn');
+        var shareBtn = document.getElementById('shareBtn');
+        var pageTitle = document.getElementById('pageTitle');
+        var zoomOverlay = document.getElementById('zoomOverlay');
+        var zoomImage = document.getElementById('zoomImage');
+        var closeZoom = document.getElementById('closeZoom');
+        var toast = document.getElementById('toast');
+
+        var currentUser = null;
+        var productData = null;
+        var productId = null;
+        var isFavorite = false;
+        var currentImageIndex = 0;
+        var images = [];
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        var toastTimeout = null;
+
+        function showToast(msg, type, duration) {
+            duration = duration || 3000;
+            toast.textContent = msg;
+            toast.className = 'toast';
+            if (type) toast.classList.add(type);
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(function() { toast.classList.remove('show'); }, duration);
+        }
+
+        // ============================================================
+        // GET PARAM
+        // ============================================================
+        function getParam(name) {
+            var url = new URL(window.location.href);
+            return url.searchParams.get(name);
+        }
+
+        productId = getParam('id');
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        auth.onAuthStateChanged(function(user) {
+            currentUser = user;
+            if (productId) {
+                loadProduct(productId);
+                if (user) loadFavorites();
+            }
+        });
+
+        // ============================================================
+        // LOAD FAVORITES
+        // ============================================================
+        function loadFavorites() {
+            if (!currentUser) return;
+            db.collection('favorites').where('userId', '==', currentUser.uid).get()
+                .then(function(snapshot) {
+                    snapshot.forEach(function(doc) {
+                        if (doc.data().productId === productId) {
+                            isFavorite = true;
+                            updateFavoriteBtn();
+                        }
+                    });
+                })
+                .catch(function(err) { console.error('Erreur favoris:', err); });
+        }
+
+        // ============================================================
+        // LOAD PRODUCT
+        // ============================================================
+        function loadProduct(id) {
+            showSkeleton();
+
+            // Essayer d'abord dans products, puis dans services
+            db.collection('products').doc(id).get()
+                .then(function(doc) {
+                    if (doc.exists) {
+                        var data = doc.data();
+                        data.id = doc.id;
+                        data.type = 'product';
+                        return data;
+                    } else {
+                        return db.collection('services').doc(id).get().then(function(serviceDoc) {
+                            if (serviceDoc.exists) {
+                                var data = serviceDoc.data();
+                                data.id = serviceDoc.id;
+                                data.type = 'service';
+                                return data;
+                            } else {
+                                throw new Error('Article introuvable');
+                            }
+                        });
+                    }
+                })
+                .then(function(data) {
+                    productData = data;
+                    hideSkeleton();
+                    renderDetail(data);
+                    loadSimilar(data);
+
+                    // Incrémenter les vues
+                    var collection = data.type === 'product' ? 'products' : 'services';
+                    db.collection(collection).doc(id).update({
+                        views: (data.views || 0) + 1
+                    }).catch(function() {});
+
+                    if (currentUser) checkFavorites(id);
+                })
+                .catch(function(error) {
+                    console.error('Erreur chargement:', error);
+                    hideSkeleton();
+                    detailContent.style.display = 'block';
+                    detailContent.innerHTML = `
+                        <div style="text-align:center;padding:40px 20px;color:var(--text-secondary);">
+                            <i class="fas fa-exclamation-triangle" style="font-size:3rem;opacity:0.3;display:block;margin-bottom:12px;"></i>
+                            <h3>Article introuvable</h3>
+                            <p style="margin-top:4px;">L'article que vous cherchez n'existe pas ou a été supprimé.</p>
+                            <button onclick="window.location.href='ind.html'" style="margin-top:16px;padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:30px;cursor:pointer;">Retour à l'accueil</button>
+                        </div>
+                    `;
+                });
+        }
+
+        // ============================================================
+        // CHECK FAVORITES
+        // ============================================================
+        function checkFavorites(id) {
+            if (!currentUser) return;
+            db.collection('favorites').where('userId', '==', currentUser.uid).where('productId', '==', id).get()
+                .then(function(snapshot) {
+                    isFavorite = !snapshot.empty;
+                    updateFavoriteBtn();
+                })
+                .catch(function(err) { console.error('Erreur:', err); });
+        }
+
+        // ============================================================
+        // SKELETON
+        // ============================================================
+        function showSkeleton() {
+            skeleton.style.display = 'block';
+            detailContent.style.display = 'none';
+        }
+
+        function hideSkeleton() {
+            skeleton.style.display = 'none';
+            detailContent.style.display = 'block';
+        }
+
+        // ============================================================
+        // RENDER DETAIL - CORRIGÉ
+        // ============================================================
+        function renderDetail(data) {
+            // Vérification du propriétaire
+            var isOwner = currentUser && data.sellerUid === currentUser.uid;
+
+            // Images
+            images = [];
+            if (data.imageBase64) {
+                images.push(data.imageBase64);
+            }
+            if (data.images && Array.isArray(data.images)) {
+                data.images.forEach(function(img) {
+                    if (img && !images.includes(img)) images.push(img);
+                });
+            }
+
+            var imageHtml = images.length > 0 ? 
+                '<img src="' + images[0] + '" alt="' + (data.title || '') + '" onclick="openZoom(0)" />' :
+                '<div class="no-image"><i class="fas fa-image"></i></div>';
+
+            // Thumbs
+            var thumbsHtml = '';
+            if (images.length > 1) {
+                images.forEach(function(img, idx) {
+                    thumbsHtml += `
+                        <div class="thumb ${idx === 0 ? 'active' : ''}" onclick="changeImage(${idx})">
+                            <img src="${img}" alt="Miniature" />
+                        </div>
+                    `;
+                });
+            } else if (images.length === 1) {
+                thumbsHtml = `
+                    <div class="thumb active">
+                        <img src="${images[0]}" alt="Miniature" />
+                    </div>
+                `;
+            } else {
+                thumbsHtml = `
+                    <div class="thumb active">
+                        <div class="no-thumb"><i class="fas fa-image"></i></div>
+                    </div>
+                `;
+            }
+
+            // Badges
+            var statusBadge = '';
+            if (data.status === 'sold') statusBadge = '<span class="badge sold"><i class="fas fa-check-circle"></i> Vendu</span>';
+            else if (data.status === 'reserved') statusBadge = '<span class="badge reserved"><i class="fas fa-clock"></i> Réservé</span>';
+            else if (data.status === 'unavailable') statusBadge = '<span class="badge unavailable"><i class="fas fa-times-circle"></i> Indisponible</span>';
+            else statusBadge = '<span class="badge available"><i class="fas fa-check-circle"></i> Disponible</span>';
+
+            var categoryBadge = data.category ? '<span class="badge category"><i class="fas fa-tag"></i> ' + data.category + '</span>' : '';
+
+            // Prix
+            var priceDisplay = data.price && data.price !== 'Sur devis' ? data.price + ' FCFA' : (data.price === 'Sur devis' ? 'Sur devis' : '0 FCFA');
+
+            // Seller
+            var sellerName = data.sellerName || 'Anonyme';
+            var sellerInitial = sellerName.charAt(0).toUpperCase();
+            var sellerAvatar = data.sellerAvatar || '';
+
+            var sellerHtml = `
+                <div class="detail-seller">
+                    <div class="avatar">
+                        ${sellerAvatar ? '<img src="' + sellerAvatar + '" alt="' + sellerName + '" />' : sellerInitial}
+                    </div>
+                    <div class="info">
+                        <div class="name">
+                            ${sellerName}
+                            <span class="verified"><i class="fas fa-check-circle"></i></span>
+                        </div>
+                        <div class="stats">
+                            <span>⭐ ${data.rating || '0.0'}</span>
+                            <span>📦 ${data.totalRatings || 0} évaluations</span>
+                            <span>📝 ${data.views || 0} vues</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // ============================================================
+            // ACTIONS - SEULEMENT POUR LE PROPRIÉTAIRE
+            // ============================================================
+            var ownerActionsHtml = '';
+            if (isOwner) {
+                var statusText = data.status === 'unavailable' ? 'Marquer disponible' : 'Marquer indisponible';
+                ownerActionsHtml = `
+                    <div class="detail-actions" style="margin-top:8px;">
+                        <button class="btn btn-status" onclick="toggleStatus()"><i class="fas fa-toggle-on"></i> ${statusText}</button>
+                        <button class="btn btn-delete" onclick="deleteProduct()"><i class="fas fa-trash"></i> Supprimer</button>
+                    </div>
+                `;
+            }
+
+            // Construction du HTML
+            var html = `
+                <!-- GALERIE -->
+                <div class="gallery-container">
+                    <div class="gallery-main">
+                        ${imageHtml}
+                        ${images.length > 1 ? '<button class="gallery-nav prev" onclick="changeImage(-1)"><i class="fas fa-chevron-left"></i></button>' : ''}
+                        ${images.length > 1 ? '<button class="gallery-nav next" onclick="changeImage(1)"><i class="fas fa-chevron-right"></i></button>' : ''}
+                    </div>
+                    <div class="gallery-thumbs">
+                        ${thumbsHtml}
+                    </div>
+                </div>
+
+                <!-- CONTENU -->
+                <div class="detail-content">
+                    <div class="detail-header">
+                        <div class="detail-title">${data.title || 'Sans titre'}</div>
+                        <div class="detail-price">${priceDisplay}</div>
+                    </div>
+
+                    <div class="detail-badges">
+                        ${statusBadge}
+                        ${categoryBadge}
+                    </div>
+
+                    <div class="detail-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${data.city || 'Non spécifié'}</span>
+                        <span><i class="fas fa-calendar-alt"></i> ${data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('fr-FR') : 'Récemment'}</span>
+                        <span><i class="fas fa-eye"></i> ${data.views || 0} vues</span>
+                        ${data.availability ? '<span><i class="fas fa-clock"></i> ' + data.availability + '</span>' : ''}
+                    </div>
+
+                    <div class="detail-description">${data.description || 'Aucune description'}</div>
+
+                    ${sellerHtml}
+
+                    <div class="detail-actions">
+                        <a href="https://wa.me/225${data.phone || ''}?text=Bonjour%2C%20je%20suis%20intéressé%20par%20votre%20article%20%22${encodeURIComponent(data.title)}%22" target="_blank" class="btn btn-wa">
+                            <i class="fab fa-whatsapp"></i> Contacter
+                        </a>
+                        <button class="btn btn-fav ${isFavorite ? 'active' : ''}" onclick="toggleFavorite()">
+                            <i class="fas fa-heart"></i> ${isFavorite ? 'Favori' : 'Ajouter'}
+                        </button>
+                        <button class="btn btn-share" onclick="shareProduct()">
+                            <i class="fas fa-share-alt"></i> Partager
+                        </button>
+                        <button class="btn btn-report" onclick="reportProduct()">
+                            <i class="fas fa-flag"></i>
+                        </button>
+                    </div>
+
+                    ${ownerActionsHtml}
+                </div>
+
+                <!-- PRODUITS SIMILAIRES -->
+                <div class="similar-section" id="similarSection">
+                    <h3><i class="fas fa-arrow-right" style="color:var(--primary);"></i> Articles similaires</h3>
+                    <div class="similar-grid" id="similarGrid">
+                        <div style="text-align:center;padding:20px;color:var(--text-secondary);grid-column:1/-1;">
+                            <i class="fas fa-spinner fa-spin"></i> Chargement...
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            detailContent.innerHTML = html;
+
+            // Mettre à jour le titre de la page
+            pageTitle.textContent = data.title || 'Détail';
+
+            // Initialiser les boutons de navigation
+            if (images.length <= 1) {
+                document.querySelectorAll('.gallery-nav').forEach(function(el) { el.classList.add('hidden'); });
+            }
+
+            // Scroll vers le haut
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // GALERIE - CHANGER D'IMAGE
+        // ============================================================
+        function changeImage(direction) {
+            if (images.length === 0) return;
+            
+            if (direction === -1) {
+                currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+            } else if (direction === 1) {
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+            } else {
+                currentImageIndex = direction;
+            }
+
+            var mainImg = document.querySelector('.gallery-main img');
+            if (mainImg) {
+                mainImg.src = images[currentImageIndex];
+                mainImg.onclick = function() { openZoom(currentImageIndex); };
+            }
+
+            document.querySelectorAll('.gallery-thumbs .thumb').forEach(function(el, idx) {
+                el.classList.toggle('active', idx === currentImageIndex);
+            });
+        }
+
+        // ============================================================
+        // ZOOM
+        // ============================================================
+        function openZoom(index) {
+            if (images.length === 0) return;
+            zoomImage.src = images[index];
+            zoomOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        closeZoom.addEventListener('click', function() {
+            zoomOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        zoomOverlay.addEventListener('click', function(e) {
+            if (e.target === zoomOverlay) {
+                zoomOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                zoomOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            if (e.key === 'ArrowLeft' && zoomOverlay.classList.contains('active')) {
+                changeImage(-1);
+            }
+            if (e.key === 'ArrowRight' && zoomOverlay.classList.contains('active')) {
+                changeImage(1);
+            }
+        });
+
+        // ============================================================
+        // FAVORIS
+        // ============================================================
+        function toggleFavorite() {
+            if (!currentUser) {
+                showToast('🔒 Connectez-vous pour ajouter aux favoris', 'error');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (isFavorite) {
+                db.collection('favorites').where('userId', '==', currentUser.uid).where('productId', '==', productId).get()
+                    .then(function(snapshot) {
+                        snapshot.forEach(function(doc) {
+                            db.collection('favorites').doc(doc.id).delete();
+                        });
+                        isFavorite = false;
+                        updateFavoriteBtn();
+                        showToast('❤️ Retiré des favoris', 'success');
+                    })
+                    .catch(function(err) { showToast('❌ ' + err.message, 'error'); });
+            } else {
+                db.collection('favorites').add({
+                    userId: currentUser.uid,
+                    productId: productId,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(function() {
+                    isFavorite = true;
+                    updateFavoriteBtn();
+                    showToast('❤️ Ajouté aux favoris', 'success');
+                })
+                .catch(function(err) { showToast('❌ ' + err.message, 'error'); });
+            }
+        }
+
+        function updateFavoriteBtn() {
+            var btn = document.querySelector('.btn-fav');
+            if (btn) {
+                btn.className = 'btn btn-fav ' + (isFavorite ? 'active' : '');
+                btn.innerHTML = '<i class="fas fa-heart"></i> ' + (isFavorite ? 'Favori' : 'Ajouter');
+            }
+        }
+
+        // ============================================================
+        // PARTAGER
+        // ============================================================
+        function shareProduct() {
+            var url = window.location.href;
+            var text = '🛍️ Découvrez cet article sur FaithMarket !\n\n' + 
+                       '📱 ' + (productData.title || 'Article') + '\n' +
+                       '💰 ' + (productData.price || '0') + ' FCFA\n\n' +
+                       '🔗 ' + url;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'FaithMarket - ' + (productData.title || 'Article'),
+                    text: text,
+                    url: url
+                }).catch(function() {});
+            } else {
+                navigator.clipboard.writeText(text).then(function() {
+                    showToast('✅ Lien copié dans le presse-papier !', 'success');
+                }).catch(function() {
+                    var textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast('✅ Lien copié !', 'success');
+                });
+            }
+        }
+
+        shareBtn.addEventListener('click', shareProduct);
+
+        // ============================================================
+        // SIGNALER
+        // ============================================================
+        function reportProduct() {
+            if (!currentUser) {
+                showToast('🔒 Connectez-vous pour signaler', 'error');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            var reason = prompt('Pourquoi signalez-vous cette annonce ?\n\n' +
+                '1. Contenu inapproprié\n' +
+                '2. Fraude / Arnaque\n' +
+                '3. Fausse information\n' +
+                '4. Autre\n\n' +
+                'Décrivez brièvement le problème :');
+
+            if (reason) {
+                db.collection('reports').add({
+                    productId: productId,
+                    reporterId: currentUser.uid,
+                    reporterEmail: currentUser.email,
+                    reason: reason,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(function() {
+                    showToast('🚩 Merci, votre signalement a été envoyé', 'success');
+                })
+                .catch(function(err) {
+                    showToast('❌ ' + err.message, 'error');
+                });
+            }
+        }
+
+        // ============================================================
+        // CHANGER STATUT (propriétaire seulement)
+        // ============================================================
+        function toggleStatus() {
+            if (!currentUser || !productData) return;
+            if (productData.sellerUid !== currentUser.uid) {
+                showToast('❌ Vous n\'êtes pas autorisé', 'error');
+                return;
+            }
+
+            var newStatus = productData.status === 'unavailable' ? 'available' : 'unavailable';
+            var statusText = newStatus === 'unavailable' ? 'indisponible' : 'disponible';
+
+            if (confirm('Marquer ce service comme ' + statusText + ' ?')) {
+                var collection = productData.type === 'product' ? 'products' : 'services';
+                db.collection(collection).doc(productId).update({
+                    status: newStatus
+                })
+                .then(function() {
+                    productData.status = newStatus;
+                    showToast('✅ Service marqué comme ' + statusText, 'success');
+                    renderDetail(productData);
+                })
+                .catch(function(err) {
+                    showToast('❌ ' + err.message, 'error');
+                });
+            }
+        }
+
+        // ============================================================
+        // SUPPRIMER (propriétaire seulement)
+        // ============================================================
+        function deleteProduct() {
+            if (!currentUser || !productData) return;
+            if (productData.sellerUid !== currentUser.uid) {
+                showToast('❌ Vous n\'êtes pas autorisé', 'error');
+                return;
+            }
+
+            if (confirm('Supprimer définitivement cet article ? Cette action est irréversible.')) {
+                var collection = productData.type === 'product' ? 'products' : 'services';
+                db.collection(collection).doc(productId).delete()
+                    .then(function() {
+                        showToast('✅ Article supprimé', 'success');
+                        setTimeout(function() {
+                            window.location.href = 'ind.html';
+                        }, 1500);
+                    })
+                    .catch(function(err) {
+                        showToast('❌ ' + err.message, 'error');
+                    });
+            }
+        }
+
+        // ============================================================
+        // PRODUITS SIMILAIRES
+        // ============================================================
+        function loadSimilar(data) {
+            var grid = document.getElementById('similarGrid');
+            var category = data.category || '';
+            var collection = data.type === 'product' ? 'products' : 'services';
+
+            if (!category) {
+                grid.innerHTML = `
+                    <div style="text-align:center;padding:20px;color:var(--text-secondary);grid-column:1/-1;">
+                        <p>Aucune catégorie pour suggérer des similaires</p>
+                    </div>
+                `;
+                return;
+            }
+
+            db.collection(collection)
+                .where('category', '==', category)
+                .limit(6)
+                .get()
+                .then(function(snapshot) {
+                    var items = [];
+                    snapshot.forEach(function(doc) {
+                        var item = doc.data();
+                        item.id = doc.id;
+                        if (item.id !== productId) {
+                            items.push(item);
+                        }
+                    });
+
+                    if (items.length === 0) {
+                        grid.innerHTML = `
+                            <div style="text-align:center;padding:20px;color:var(--text-secondary);grid-column:1/-1;">
+                                <p>Aucun article similaire</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    var html = '';
+                    items.forEach(function(item, idx) {
+                        var imgHtml = item.imageBase64 ? 
+                            '<img src="' + item.imageBase64 + '" alt="' + (item.title || '') + '" />' :
+                            '<i class="fas fa-image"></i>';
+                        var priceDisplay = item.price && item.price !== 'Sur devis' ? item.price + ' FCFA' : (item.price === 'Sur devis' ? 'Sur devis' : '0 FCFA');
+
+                        html += `
+                            <div class="similar-card" onclick="window.location.href='detail.html?id=${item.id}'" style="animation-delay:${(idx * 0.05)}s">
+                                <div class="sim-img">${imgHtml}</div>
+                                <div class="sim-title">${item.title || 'Sans titre'}</div>
+                                <div class="sim-price">${priceDisplay}</div>
+                            </div>
+                        `;
+                    });
+
+                    grid.innerHTML = html;
+                })
+                .catch(function(err) {
+                    console.error('Erreur chargement similaires:', err);
+                    grid.innerHTML = `
+                        <div style="text-align:center;padding:20px;color:var(--text-secondary);grid-column:1/-1;">
+                            <p>Erreur de chargement</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        backBtn.addEventListener('click', function() {
+            window.history.back();
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        if (!productId) {
+            detailContent.style.display = 'block';
+            detailContent.innerHTML = `
+                <div style="text-align:center;padding:40px 20px;color:var(--text-secondary);">
+                    <i class="fas fa-exclamation-circle" style="font-size:3rem;opacity:0.3;display:block;margin-bottom:12px;"></i>
+                    <h3>Aucun article sélectionné</h3>
+                    <p style="margin-top:4px;">Veuillez sélectionner un article depuis la page d'accueil.</p>
+                    <button onclick="window.location.href='ind.html'" style="margin-top:16px;padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:30px;cursor:pointer;">Retour</button>
+                </div>
+            `;
+        }
+
+        console.log('✅ Page de détail corrigée !');
+        console.log('🔒 Seul le propriétaire voit "Supprimer" et "Marquer indisponible"');
+    </script>
+
+</body>
+</html>

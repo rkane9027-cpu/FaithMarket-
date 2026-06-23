@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>À propos • FaithMarket</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --surface-2: #f0f2f5;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --border: #e8eaed;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --radius: 12px;
+            --primary: #e61a1a;
+            --primary-hover: #c41616;
+            --header-bg: #e61a1a;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0e1621;
+            --surface: #1a2634;
+            --surface-2: #25323f;
+            --text: #eaf0f6;
+            --text-secondary: #a2b6cc;
+            --border: #324353;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --header-bg: #c41616;
+            --primary: #e61a1a;
+            --primary-hover: #ff3333;
+        }
+
+        body { background: var(--bg); color: var(--text); padding: 0 0 80px 0; min-height: 100vh; }
+
+        .header-top {
+            background: var(--header-bg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top .back-btn { color: white; font-size: 1.2rem; background: none; border: none; cursor: pointer; }
+        .header-top .title { color: white; font-size: 1.1rem; font-weight: 600; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+        .about-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .about-card .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .about-card .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .about-card .logo .sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            letter-spacing: 6px;
+        }
+        .about-card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 16px 0 8px;
+            color: var(--text);
+        }
+        .about-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+        .about-card .mission {
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin: 16px 0;
+            border-left: 4px solid var(--primary);
+        }
+        .about-card .mission p {
+            margin-bottom: 0;
+        }
+        .about-card .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .about-card .stats .stat {
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+        }
+        .about-card .stats .stat .number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .about-card .stats .stat .label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        .about-card .team {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+        .about-card .team .member {
+            text-align: center;
+            padding: 12px;
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+        }
+        .about-card .team .member .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin: 0 auto 6px;
+        }
+        .about-card .team .member .name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .about-card .team .member .role {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 100;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            background: none;
+            gap: 2px;
+        }
+        .bottom-nav .nav-item i { font-size: 1.1rem; }
+        .bottom-nav .nav-item:hover, .bottom-nav .nav-item.active { color: var(--primary); }
+
+        @media (max-width: 600px) {
+            .container { padding: 12px; }
+            .about-card { padding: 16px; }
+            .about-card .logo h1 { font-size: 1.8rem; }
+            .about-card .stats { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-top">
+        <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+        <span class="title">À propos</span>
+        <span style="width:30px;"></span>
+    </header>
+
+    <div class="container">
+        <div class="about-card">
+            <div class="logo">
+                <h1><i class="fas fa-hand-holding-heart" style="color:var(--primary);"></i> FaithMarket</h1>
+                <div class="sub">CONNECT.TRADE.BELIEVE.</div>
+            </div>
+
+            <h2>🏝️ Notre histoire</h2>
+            <p>FaithMarket est né d'une vision : créer une marketplace moderne et accessible en Côte d'Ivoire. Notre mission est de connecter les acheteurs et les vendeurs dans un environnement sécurisé et convivial.</p>
+            <p>Nous croyons que le commerce en ligne doit être simple, transparent et bénéfique pour tous. C'est pourquoi nous avons créé une plateforme où chacun peut vendre et acheter en toute confiance.</p>
+
+            <div class="mission">
+                <p><strong>🎯 Notre mission :</strong> "La foi en votre commerce" - Nous croyons que chaque personne mérite une chance de réussir dans le commerce en ligne. FaithMarket est là pour vous aider à réaliser vos projets, que vous soyez un particulier ou un professionnel.</p>
+            </div>
+
+            <h2>🌍 Notre engagement</h2>
+            <p>Nous nous engageons à :</p>
+            <ul style="padding-left:20px;color:var(--text-secondary);line-height:1.8;">
+                <li>✅ Offrir une plateforme sécurisée et fiable</li>
+                <li>✅ Protéger vos données personnelles</li>
+                <li>✅ Faciliter les échanges entre acheteurs et vendeurs</li>
+                <li>✅ Promouvoir le commerce local en Côte d'Ivoire</li>
+                <li>✅ Innover constamment pour améliorer votre expérience</li>
+            </ul>
+
+            <h2>📊 Chiffres clés</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="number">2026</div>
+                    <div class="label">Année de création</div>
+                </div>
+                <div class="stat">
+                    <div class="number">🇨🇮</div>
+                    <div class="label">Côte d'Ivoire</div>
+                </div>
+                <div class="stat">
+                    <div class="number">100%</div>
+                    <div class="label">Gratuit</div>
+                </div>
+                <div class="stat">
+                    <div class="number">📱</div>
+                    <div class="label">Mobile Friendly</div>
+                </div>
+            </div>
+
+            <h2>👥 Notre équipe</h2>
+            <div class="team">
+                <div class="member">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <div class="name">Ralph</div>
+                    <div class="role">Fondateur</div>
+                </div>
+                <div class="member">
+                    <div class="avatar"><i class="fas fa-robot"></i></div>
+                    <div class="name">FaithBot</div>
+                    <div class="role">Assistant IA</div>
+                </div>
+                <div class="member">
+                    <div class="avatar"><i class="fas fa-users"></i></div>
+                    <div class="name">Vous</div>
+                    <div class="role">Membre</div>
+                </div>
+            </div>
+
+            <h2>📬 Contact</h2>
+            <p>📧 Email : <strong>rkane9027@gmail.com</strong></p>
+            <p>📱 WhatsApp : <strong>05 01 22 96 74</strong></p>
+            <p>📍 Abidjan, Côte d'Ivoire</p>
+
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);text-align:center;font-size:0.8rem;color:var(--text-secondary);">
+                <p>© 2026 FaithMarket. Tous droits réservés.</p>
+                <p style="margin-top:4px;">
+                    <a href="cgu.html" style="color:var(--primary);text-decoration:none;">CGU</a> •
+                    <a href="politique-confidentialite.html" style="color:var(--primary);text-decoration:none;">Confidentialité</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" id="navHome"><i class="fas fa-home"></i> Accueil</button>
+        <button class="nav-item" id="navCGU"><i class="fas fa-file-contract"></i> CGU</button>
+        <button class="nav-item" id="navPrivacy"><i class="fas fa-lock"></i> Confidentialité</button>
+        <button class="nav-item" id="navAbout"><i class="fas fa-info-circle"></i> À propos</button>
+    </nav>
+
+    <script>
+        document.getElementById('backBtn').addEventListener('click', function() {
+            window.history.back();
+        });
+        document.getElementById('navHome').addEventListener('click', function() {
+            window.location.href = 'ind.html';
+        });
+        document.getElementById('navCGU').addEventListener('click', function() {
+            window.location.href = 'cgu.html';
+        });
+        document.getElementById('navPrivacy').addEventListener('click', function() {
+            window.location.href = 'politique-confidentialite.html';
+        });
+        document.getElementById('navAbout').addEventListener('click', function() {
+            window.location.href = 'a-propos.html';
+        });
+    </script>
+
+</body>
+</html>
